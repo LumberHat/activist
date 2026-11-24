@@ -43,7 +43,6 @@ describe("useGetFocusableElements", () => {
       "input",
       "select",
       "textarea",
-      "details",
       "summary",
       "tabindex",
       "editable",
@@ -59,6 +58,11 @@ describe("useGetFocusableElements", () => {
       <select id="disabled-select" disabled></select>
       <textarea id="disabled-textarea" disabled></textarea>
       <div id="negative-tabindex" tabindex="-1"></div>
+      <div id="more-negative-tabindex" tabindex="-2"></div>
+      <div id="text-tabindex" tabindex="abc"></div>
+      <button id="button-negative-tabindex" tabindex="-1">Skipped</button>
+      <a id="anchor-negative-tabindex" href="#" tabindex="-1">Skipped</a>
+      <input id="input-negative-tabindex" tabindex="-1" />
       <div id="editable-false" contenteditable="false"></div>
       <button id="enabled">Enabled</button>
     `;
