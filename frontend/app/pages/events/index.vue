@@ -24,8 +24,8 @@
     <div v-else-if="showEvents">
       <EventsList
         v-if="viewType === LIST_VIEW"
+        :busy="pending"
         :events="data ?? []"
-        :busy="pending && !loadingFetchMore"
       />
       <EventsMap v-else-if="viewType === MAP_VIEW" :events="data ?? []" />
       <EventsCalendar

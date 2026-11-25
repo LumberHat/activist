@@ -1,11 +1,12 @@
 <!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
 <template>
+  <!-- TODO: add aria-label -->
   <ul
-    role="feed"
     ref="list"
-    :aria-busy="busy"
-    @keydown.ctrl.home.prevent="focusOutside('before')"
     @keydown.ctrl.end.prevent="focusOutside('after')"
+    @keydown.ctrl.home.prevent="focusOutside('before')"
+    :aria-busy="busy"
+    role="feed"
   >
     <li
       v-for="(event, index) in events ?? []"
@@ -14,10 +15,11 @@
     >
       <article
         :ref="(element) => (cards[index] = element as HTMLElement | null)"
-        :aria-label="event.name"
-        :aria-setsize="events?.length || 0"
         @keydown.page-down.prevent="focusCard(index + 1)"
         @keydown.page-up.prevent="focusCard(index - 1)"
+        :aria-label="event.name"
+        :aria-posinset="index + 1"
+        :aria-setsize="events?.length || 0"
         tabindex="0"
       >
         <CardSearchResultEntityEvent :event="event" :isPrivate="false" />
@@ -27,12 +29,13 @@
 </template>
 
 <script setup lang="ts">
+import { useGetFocusableElements } from "~/composables/useGetFocusableElements";
+
 defineProps<{
   events?: CommunityEvent[];
   busy?: boolean;
 }>();
 
-import { useGetFocusableElements } from "~/composables/useGetFocusableElements";
 const { getFocusableElements } = useGetFocusableElements();
 
 const cards = ref<(HTMLElement | null)[]>([]);

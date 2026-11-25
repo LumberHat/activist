@@ -23,6 +23,7 @@ const events: CommunityEvent[] = eventNames.map((name, index) =>
 const TestWrapper = defineComponent({
   props: {
     events: { type: Array as () => CommunityEvent[], default: () => [] },
+    busy: { type: Boolean, default: false },
     withElementsBefore: { type: Boolean, default: true },
     withElementsAfter: { type: Boolean, default: true },
   },
@@ -32,7 +33,7 @@ const TestWrapper = defineComponent({
         props.withElementsBefore
           ? [h("button", "Before 1"), h("button", "Before 2")]
           : null,
-        h(EventsList, { events: props.events }),
+        h(EventsList, { events: props.events, busy: props.busy }),
         props.withElementsAfter
           ? [h("button", "After 1"), h("button", "After 2")]
           : null,
@@ -43,6 +44,7 @@ const TestWrapper = defineComponent({
 const createWrapper = async (
   props: {
     events?: CommunityEvent[];
+    busy?: boolean;
     withElementsBefore?: boolean;
     withElementsAfter?: boolean;
   } = {}
@@ -107,6 +109,48 @@ describe("EventsList keyboard navigation", () => {
         expect(card.getAttribute("aria-label")).toBe(eventNames[index]);
         expect(card.getAttribute("aria-setsize")).toBe("3");
       });
+    });
+
+    it("sets aria-posinset to each card's 1-based position in the feed", async () => {
+      await createWrapper();
+
+      expect(
+        getCards().map((card) => card.getAttribute("aria-posinset"))
+      ).toEqual(["1", "2", "3"]);
+    });
+
+    it("updates aria-posinset and aria-setsize when more events load", async () => {
+      const { rerender } = await createWrapper();
+
+      await rerender({
+        events: [
+          ...events,
+          createMockEvent({ id: "event-4", name: "Fourth Event" }),
+        ],
+      });
+
+      const cards = screen.getAllByRole("article");
+      expect(cards.map((card) => card.getAttribute("aria-posinset"))).toEqual([
+        "1",
+        "2",
+        "3",
+        "4",
+      ]);
+      cards.forEach((card) => {
+        expect(card.getAttribute("aria-setsize")).toBe("4");
+      });
+    });
+
+    it("updates aria-busy when the busy prop changes", async () => {
+      const { rerender } = await createWrapper({ busy: true });
+      const feed = screen.getByRole("feed");
+      expect(feed.getAttribute("aria-busy")).toBe("true");
+
+      await rerender({ busy: false });
+      expect(feed.getAttribute("aria-busy")).toBe("false");
+
+      await rerender({ busy: true });
+      expect(feed.getAttribute("aria-busy")).toBe("true");
     });
   });
 
