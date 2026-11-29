@@ -8,6 +8,7 @@
       @filter-click="removeFilter"
       :filters="listFilters"
       :header="t('i18n.pages.events.index.header_title')"
+      headingId="events-list-header"
       :tagline="t('i18n.pages.events.index.subheader')"
     >
       <div class="flex flex-col space-x-3 sm:flex-row">
@@ -26,6 +27,7 @@
         v-if="viewType === LIST_VIEW"
         :busy="pending"
         :events="data ?? []"
+        labelledby="events-list-header"
       />
       <EventsMap v-else-if="viewType === MAP_VIEW" :events="data ?? []" />
       <EventsCalendar

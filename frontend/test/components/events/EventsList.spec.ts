@@ -9,13 +9,17 @@ import type { CommunityEvent } from "../../../shared/types/event";
 
 import EventsList from "../../../app/components/events/EventsList.vue";
 import { createUseLocalePathMock } from "../../mocks/composableMocks";
-import { createMockEvent } from "../../mocks/factories";
+import { createMockEvent, createMockEventText } from "../../mocks/factories";
 import render from "../../render";
 
 const eventNames = ["First Event", "Second Event", "Third Event"];
 
 const events: CommunityEvent[] = eventNames.map((name, index) =>
-  createMockEvent({ id: `event-${index + 1}`, name })
+  createMockEvent({
+    id: `event-${index + 1}`,
+    name,
+    texts: [createMockEventText({ description: `About the ${name}` })],
+  })
 );
 
 // Wraps the list with focusable elements before and after it so that the
@@ -24,16 +28,28 @@ const TestWrapper = defineComponent({
   props: {
     events: { type: Array as () => CommunityEvent[], default: () => [] },
     busy: { type: Boolean, default: false },
+    label: { type: String, default: undefined },
+    labelledby: { type: String, default: undefined },
     withElementsBefore: { type: Boolean, default: true },
     withElementsAfter: { type: Boolean, default: true },
   },
   setup(props) {
     return () =>
       h("div", [
+        // A heading the feed can reference through aria-labelledby.
+        h("h2", { id: "events-heading" }, "Upcoming events"),
         props.withElementsBefore
           ? [h("button", "Before 1"), h("button", "Before 2")]
           : null,
-        h(EventsList, { events: props.events, busy: props.busy }),
+        h(EventsList, {
+          events: props.events,
+          busy: props.busy,
+          // createWrapper always supplies a label, so the fallback is
+          // only there for the type checker.
+          ...(props.labelledby
+            ? { labelledby: props.labelledby, label: props.label }
+            : { label: props.label ?? "Events" }),
+        }),
         props.withElementsAfter
           ? [h("button", "After 1"), h("button", "After 2")]
           : null,
@@ -45,12 +61,14 @@ const createWrapper = async (
   props: {
     events?: CommunityEvent[];
     busy?: boolean;
+    label?: string;
+    labelledby?: string;
     withElementsBefore?: boolean;
     withElementsAfter?: boolean;
   } = {}
 ) =>
   await render(TestWrapper, {
-    props: { events, ...props },
+    props: { events, label: "Events", ...props },
   });
 
 // The fixture always renders three events, so the cards are typed as a tuple.
@@ -104,11 +122,77 @@ describe("EventsList keyboard navigation", () => {
 
       const cards = getCards();
       expect(cards).toHaveLength(3);
-      cards.forEach((card, index) => {
+      cards.forEach((card) => {
         expect(card.getAttribute("tabindex")).toBe("0");
-        expect(card.getAttribute("aria-label")).toBe(eventNames[index]);
         expect(card.getAttribute("aria-setsize")).toBe("3");
       });
+    });
+
+    it("describes the feed's keyboard shortcuts", async () => {
+      await createWrapper();
+      const feed = screen.getByRole("feed", {
+        description: /Page Down and Page Up.*Control \+ End.*Control \+ Home/,
+      });
+      const help = document.getElementById(
+        feed.getAttribute("aria-describedby") ?? ""
+      );
+
+      expect(help).toBeTruthy();
+      // The help text sits outside the feed, which may only contain articles.
+      expect(feed.contains(help)).toBe(false);
+      expect(help?.classList.contains("sr-only")).toBe(true);
+    });
+
+    it("contains only articles as direct children of the feed", async () => {
+      await createWrapper();
+      const feed = screen.getByRole("feed");
+
+      expect(feed.children).toHaveLength(3);
+      Array.from(feed.children).forEach((child) => {
+        expect(child.tagName).toBe("ARTICLE");
+      });
+    });
+
+    it("labels each article by the event title heading inside it", async () => {
+      await createWrapper();
+
+      getCards().forEach((card, index) => {
+        const titleId = card.getAttribute("aria-labelledby");
+        const heading = within(card).getByRole("heading", { level: 3 });
+
+        expect(titleId).toBeTruthy();
+        expect(heading.id).toBe(titleId);
+        expect(card.hasAttribute("aria-label")).toBe(false);
+        expect(screen.getByRole("article", { name: eventNames[index] })).toBe(
+          card
+        );
+      });
+
+      // Each article references a different heading.
+      const ids = getCards().map((card) =>
+        card.getAttribute("aria-labelledby")
+      );
+      expect(new Set(ids).size).toBe(ids.length);
+    });
+
+    it("describes each article by the event description inside it", async () => {
+      await createWrapper();
+
+      getCards().forEach((card, index) => {
+        const descriptionId = card.getAttribute("aria-describedby");
+        const description = within(card).getByTestId("entity-description");
+
+        expect(descriptionId).toBeTruthy();
+        expect(description.id).toBe(descriptionId);
+        expect(description.textContent?.trim()).toBe(
+          `About the ${eventNames[index]}`
+        );
+      });
+
+      const ids = getCards().map((card) =>
+        card.getAttribute("aria-describedby")
+      );
+      expect(new Set(ids).size).toBe(ids.length);
     });
 
     it("sets aria-posinset to each card's 1-based position in the feed", async () => {
@@ -151,6 +235,37 @@ describe("EventsList keyboard navigation", () => {
 
       await rerender({ busy: true });
       expect(feed.getAttribute("aria-busy")).toBe("true");
+    });
+  });
+
+  // MARK: Accessible Name
+
+  describe("feed accessible name", () => {
+    it("falls back to aria-label when no labelledby is given", async () => {
+      await createWrapper({ label: "Community events" });
+      const feed = screen.getByRole("feed", { name: "Community events" });
+
+      expect(feed.getAttribute("aria-label")).toBe("Community events");
+      expect(feed.hasAttribute("aria-labelledby")).toBe(false);
+    });
+
+    it("is named by the referenced element when only labelledby is given", async () => {
+      await createWrapper({ label: undefined, labelledby: "events-heading" });
+      const feed = screen.getByRole("feed", { name: "Upcoming events" });
+
+      expect(feed.getAttribute("aria-labelledby")).toBe("events-heading");
+      expect(feed.hasAttribute("aria-label")).toBe(false);
+    });
+
+    it("renders both aria-labelledby and aria-label when both are given", async () => {
+      await createWrapper({
+        label: "Community events",
+        labelledby: "events-heading",
+      });
+      const feed = screen.getByRole("feed");
+
+      expect(feed.getAttribute("aria-labelledby")).toBe("events-heading");
+      expect(feed.getAttribute("aria-label")).toBe("Community events");
     });
   });
 

@@ -199,6 +199,7 @@
   "i18n.components.empty_state.resources_header": "No resources found",
   "i18n.components.empty_state.tasks_header": "No tasks found",
   "i18n.components.empty_state.team_header": "No team members found",
+  "i18n.components.events_list.keyboard_help": "Use Page Down and Page Up to move between events. Use Control + End to move past the list of events, and Control + Home to move before it.",
   "i18n.components.feed_item.img_alt_text": "An image for a group of this organization.",
   "i18n.components.footer_website.about_aria_label": "Learn more about the activist community",
   "i18n.components.footer_website.activist_tagline": "An open-source activism platform.",
