@@ -81,6 +81,24 @@ const getElementInCard = (card: HTMLElement) =>
 
 const getButton = (name: string) => screen.getByRole("button", { name });
 
+// Asserts the feed shows exactly these events, in order, with matching
+// aria-posinset values and an aria-setsize equal to the number shown.
+const expectFeedOrder = (names: string[]) => {
+  const articles = screen.getAllByRole("article");
+
+  expect(
+    articles.map((article) =>
+      within(article).getByRole("heading").textContent?.trim()
+    )
+  ).toEqual(names);
+  expect(
+    articles.map((article) => article.getAttribute("aria-posinset"))
+  ).toEqual(names.map((_, index) => String(index + 1)));
+  articles.forEach((article) => {
+    expect(article.getAttribute("aria-setsize")).toBe(String(names.length));
+  });
+};
+
 // Dispatches a cancelable keydown and returns whether its default was prevented.
 const isDefaultPrevented = (
   target: HTMLElement,
@@ -95,7 +113,7 @@ const isDefaultPrevented = (
   return event.defaultPrevented;
 };
 
-describe("EventsList keyboard navigation", () => {
+describe("EventsList", () => {
   let scrollIntoView: Mock<Element["scrollIntoView"]>;
 
   beforeEach(() => {
@@ -223,6 +241,32 @@ describe("EventsList keyboard navigation", () => {
       cards.forEach((card) => {
         expect(card.getAttribute("aria-setsize")).toBe("4");
       });
+    });
+
+    // Filters replace the list in place when the new results are already cached,
+    // so existing articles can be removed, moved or swapped out entirely.
+    it("updates position info when the list shrinks and reorders", async () => {
+      const { rerender } = await createWrapper();
+      const [first, , third] = events;
+
+      await rerender({ events: [third, first] });
+
+      expectFeedOrder(["Third Event", "First Event"]);
+    });
+
+    it("updates position info when the list is replaced with new events", async () => {
+      const { rerender } = await createWrapper({ busy: true });
+
+      await rerender({
+        busy: false,
+        events: [
+          createMockEvent({ id: "event-10", name: "Tenth Event" }),
+          createMockEvent({ id: "event-11", name: "Eleventh Event" }),
+        ],
+      });
+
+      expectFeedOrder(["Tenth Event", "Eleventh Event"]);
+      expect(screen.getByRole("feed").getAttribute("aria-busy")).toBe("false");
     });
 
     it("updates aria-busy when the busy prop changes", async () => {
