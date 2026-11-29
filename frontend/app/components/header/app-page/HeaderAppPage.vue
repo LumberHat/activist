@@ -42,7 +42,7 @@
     </div>
   </div>
   <div id="home-header" class="flex items-baseline gap-2 md:gap-4">
-    <h1>
+    <h1 :id="headingId">
       {{ headerName }}
     </h1>
     <!-- <IconOrganizationStatus
@@ -73,6 +73,7 @@ const props = defineProps<{
   tagline?: string;
   underDevelopment?: boolean;
   statusPending?: boolean;
+  headingId?: string;
 }>();
 
 const headerName = computed<string>(() => {

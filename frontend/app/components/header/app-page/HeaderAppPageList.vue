@@ -2,6 +2,7 @@
 <template>
   <HeaderAppPage
     :header="header"
+    :headingId="headingId"
     :tagline="tagline"
     :underDevelopment="underDevelopment"
   >
@@ -25,6 +26,7 @@ defineProps<{
   header?: string;
   tagline?: string;
   underDevelopment?: boolean;
+  headingId?: string;
   filters?: {
     id: number | string;
     label: string;

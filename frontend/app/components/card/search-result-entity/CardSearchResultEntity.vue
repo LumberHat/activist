@@ -30,7 +30,7 @@
         <div class="flex flex-col justify-between md:flex-row">
           <div class="flex items-center justify-center space-x-2 md:space-x-4">
             <NuxtLink :aria-label="t(ariaLabel)" :to="localePath(linkUrl)">
-              <h3 class="font-bold" data-testid="group-title">
+              <h3 :id="titleId" class="font-bold" data-testid="group-title">
                 {{ title }}
               </h3>
             </NuxtLink>
@@ -70,6 +70,7 @@
           @{{ entityName }}
         </NuxtLink>
         <p
+          :id="descriptionId"
           class="justify-center md:justify-start md:p-0"
           :class="{
             'line-clamp-3 lg:line-clamp-4': isReduced,
@@ -95,6 +96,10 @@ const props = defineProps<{
   iconName?: string;
   entityName?: string;
   isReduced?: boolean;
+  /** id for the title heading, so a container can reference it (e.g. aria-labelledby). */
+  titleId?: string;
+  /** id for the description, so a container can reference it (e.g. aria-describedby). */
+  descriptionId?: string;
 }>();
 
 const { t } = useI18n();
