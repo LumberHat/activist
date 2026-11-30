@@ -4,6 +4,7 @@
     :ariaLabel="ariaLabel"
     data-testid="group-card"
     :description="description"
+    :descriptionId="descriptionId"
     :entityName="group.groupName"
     :iconName="defaultIconName"
     :imageAlt="imageAlt"
@@ -12,6 +13,7 @@
     :isReduced="isReduced"
     :linkUrl="linkUrl"
     :title="group.name"
+    :titleId="titleId"
   >
     <template #menu>
       <MenuSearchResult
@@ -33,6 +35,8 @@ const props = defineProps<{
   group: Group;
   isPrivate?: boolean;
   isReduced?: boolean;
+  titleId?: string;
+  descriptionId?: string;
 }>();
 
 const { t } = useI18n();

@@ -4,6 +4,7 @@
     :ariaLabel="ariaLabel"
     data-testid="event-card"
     :description="description"
+    :descriptionId="descriptionId"
     :entityName="entityName"
     :imageAlt="imageAlt"
     :imageUrl="imageUrl"
@@ -11,6 +12,7 @@
     :isReduced="isReduced"
     :linkUrl="linkUrl"
     :title="event.name"
+    :titleId="titleId"
   >
     <template #image="{ imageUrl: slotImageUrl }">
       <div
@@ -65,6 +67,8 @@ const props = defineProps<{
   event: CommunityEvent;
   isPrivate?: boolean;
   isReduced?: boolean;
+  titleId?: string;
+  descriptionId?: string;
 }>();
 
 const { t } = useI18n();

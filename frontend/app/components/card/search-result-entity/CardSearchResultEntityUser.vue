@@ -2,7 +2,9 @@
 <template>
   <CardSearchResultEntity
     :ariaLabel="ariaLabel"
+    data-testid="user-card"
     :description="description"
+    :descriptionId="descriptionId"
     :entityName="entityName"
     :iconName="defaultIconName"
     :imageAlt="imageAlt"
@@ -11,6 +13,7 @@
     :isReduced="isReduced"
     :linkUrl="linkUrl"
     :title="user.name"
+    :titleId="titleId"
   >
     <template #menu>
       <MenuSearchResult
@@ -34,6 +37,8 @@ const props = defineProps<{
   user: UserActivist;
   isPrivate?: boolean;
   isReduced?: boolean;
+  titleId?: string;
+  descriptionId?: string;
 }>();
 
 const { t } = useI18n();
