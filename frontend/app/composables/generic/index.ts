@@ -6,6 +6,7 @@ export * from "./useCustomInfiniteScroll";
 export * from "./useDebounce";
 export * from "./useDraggableKeyboardNavigation";
 export * from "./useGetBaseURLs";
+export * from "./useListKeyboardNavigation";
 export * from "./useModalHandlers";
 export * from "./useTabNavigationEmit";
 export * from "./useToaster";

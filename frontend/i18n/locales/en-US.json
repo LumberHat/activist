@@ -142,6 +142,7 @@
   "i18n.components.card_search_result_entity_event.navigate_to_event_aria_label": "Navigate to the page for this event",
   "i18n.components.card_search_result_entity_event.view_video": "View video",
   "i18n.components.card_search_result_entity_group.group_img_alt_text": "The group logo of {entity_name}.",
+  "i18n.components.card_search_result_entity_list.keyboard_help": "Use Page Down and Page Up to move between items. Use Control + End to move past the list, and Control + Home to move before it.",
   "i18n.components.card_search_result_entity_organization.organization_img_alt_text": "The organization logo of {entity_name}.",
   "i18n.components.card_search_result_entity_user.navigate_to_user_aria_label": "Navigate to the page for this user",
   "i18n.components.card_search_result_entity_user.user_img_alt_text": "The user icon {entity_name}.",
