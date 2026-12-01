@@ -2,6 +2,7 @@
 // See: backend/authentication/models.py
 
 export interface UserActivist {
+  entityType: "user";
   id: string;
   userName: string;
   name: string;
@@ -19,6 +20,7 @@ export interface UserResponse {
   userSupportedOrgs: Organization[];
 }
 export const defaultUser: UserActivist = {
+  entityType: "user",
   id: "",
   userName: "",
   name: "",

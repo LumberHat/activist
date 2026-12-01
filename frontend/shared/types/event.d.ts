@@ -32,6 +32,7 @@ export interface EventCalendarFile {
 export type EventType = "action" | "learn";
 // Note: CommunityEvent is used in the frontend to refer to events since "event" is a reserved word in JS.
 export interface CommunityEvent extends EventBase {
+  entityType: typeof EntityMap.EVENT;
   texts: EventText[];
 }
 

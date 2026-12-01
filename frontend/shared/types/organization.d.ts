@@ -33,6 +33,7 @@ interface OrganizationBase extends Entity {
 export type OrganizationPaginatedResponse = PaginatedResponse<Organization>;
 
 export interface Organization extends OrganizationBase {
+  entityType: typeof EntityMap.ORGANIZATION;
   texts: OrganizationText[];
 }
 
