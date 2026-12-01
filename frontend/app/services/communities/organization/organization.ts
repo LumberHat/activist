@@ -6,6 +6,7 @@
 
 export function mapOrganization(res: OrganizationResponse): Organization {
   return {
+    entityType: EntityMap.ORGANIZATION,
     id: res.id,
     orgName: res.orgName,
     name: res.name,

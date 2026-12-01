@@ -133,6 +133,7 @@ export const defaultEventTextData = {
 } as const;
 
 export const defaultEventData = {
+  entityType: "event",
   id: "event-1",
   name: "Test Event",
   type: "action",
@@ -159,6 +160,7 @@ export const defaultOrganizationTextData = {
 } as const;
 
 export const defaultOrganizationData = {
+  entityType: "organization",
   id: "org-1",
   name: "Test Organization",
   orgName: "Test Organization",
@@ -185,6 +187,7 @@ export const defaultGroupTextData = {
 } as const;
 
 export const defaultGroupData = {
+  entityType: "group",
   id: "group-1",
   name: "Test Group",
   groupName: "Test Group",

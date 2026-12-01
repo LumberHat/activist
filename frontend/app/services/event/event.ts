@@ -4,8 +4,9 @@
 
 // MARK: Map API Response to Type
 
-export function mapEvent(res: EventResponse): EventResponse {
+export function mapEvent(res: EventResponse): CommunityEvent {
   return {
+    entityType: EntityMap.EVENT,
     id: res.id,
     name: res.name,
     tagline: res.tagline,
@@ -29,7 +30,7 @@ export function mapEvent(res: EventResponse): EventResponse {
 
 // MARK: Get by ID
 
-export async function getEvent(id: string): Promise<EventResponse> {
+export async function getEvent(id: string): Promise<CommunityEvent> {
   try {
     const res = await get<EventResponse>(`${eventBaseUrl}/events/${id}`, {
       withoutAuth: true,
@@ -100,7 +101,7 @@ export async function listEvents(
 
 export async function createEvent(
   data: CreateEventInput
-): Promise<EventResponse> {
+): Promise<CommunityEvent> {
   try {
     const res = await post<EventResponse, typeof data>(
       `${eventBaseUrl}/events`,

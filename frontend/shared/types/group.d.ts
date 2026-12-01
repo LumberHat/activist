@@ -24,6 +24,7 @@ export interface GroupFilters {
 export type GroupPaginatedResponse = PaginatedResponse<Group>;
 
 export interface Group extends GroupBase {
+  entityType: typeof EntityMap.GROUP;
   texts: GroupText[];
 }
 

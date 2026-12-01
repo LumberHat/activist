@@ -6,6 +6,7 @@
 
 export function mapGroup(res: GroupResponse): Group {
   return {
+    entityType: EntityMap.GROUP,
     id: res.id,
     images: res.images ?? [],
     groupName: res.groupName,
