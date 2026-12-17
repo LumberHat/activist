@@ -80,6 +80,8 @@ services:
       - EMAIL_HOST_USER=${EMAIL_HOST_USER}
       - EMAIL_HOST_PASSWORD=${EMAIL_HOST_PASSWORD}
       - EMAIL_USE_TLS=${EMAIL_USE_TLS}
+      # Note: Keeps the bytecode cache in the container rather than the bind mount.
+      - PYTHONPYCACHEPREFIX=/tmp/pycache
     healthcheck:
       test:
         [
@@ -92,6 +94,8 @@ services:
       start_period: 60s
     volumes:
       - ./backend:/app
+      # Note: Prevents interaction between host and container versions of these directories.
+      - /app/.venv
 
   filescan:
     env_file:
@@ -141,8 +145,12 @@ services:
       - EMAIL_HOST_USER=${EMAIL_HOST_USER}
       - EMAIL_HOST_PASSWORD=${EMAIL_HOST_PASSWORD}
       - EMAIL_USE_TLS=${EMAIL_USE_TLS}
+      # Note: Keeps the bytecode cache in the container rather than the bind mount.
+      - PYTHONPYCACHEPREFIX=/tmp/pycache
     volumes:
       - ./backend:/app
+      # Note: Prevents interaction between host and container versions of these directories.
+      - /app/.venv
 
   mailhog:
     image: mailhog/mailhog:latest
@@ -156,8 +164,7 @@ services:
       - .env.dev
     build:
       context: ./frontend
-    container_name:
-      nuxt_frontend
+    container_name: nuxt_frontend
       # Use USE_PREVIEW=true to run pre-built version (faster for E2E tests).
       # Use USE_PREVIEW=false or unset for dev mode (default).
     command: sh -c "
@@ -173,6 +180,9 @@ services:
       fi"
     volumes:
       - ./frontend:/app
+      # Note: Prevents interaction between host and container versions of these directories.
+      - /app/node_modules
+      - /app/.nuxt
     ports:
       - "${FRONTEND_PORT}:${FRONTEND_PORT}"
       - "24678:24678"
