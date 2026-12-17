@@ -6,6 +6,7 @@
     "esbenp.prettier-vscode",
     "ms-playwright.playwright",
     "streetsidesoftware.code-spell-checker",
-    "Vue.volar"
+    "Vue.volar",
+    "vitest.explorer"
   ]
 }
