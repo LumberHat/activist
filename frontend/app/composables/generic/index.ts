@@ -11,3 +11,4 @@ export * from "./useModalHandlers";
 export * from "./useTabNavigationEmit";
 export * from "./useToaster";
 export * from "./useToggle";
+export * from "./useCustomMutation";
